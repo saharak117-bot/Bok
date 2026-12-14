@@ -1,21 +1,94 @@
 <!doctype html>
 <html lang="th">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#10131b"><title>MyTube - YouTube Player</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#111827"><title>Genos-style Music Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#111827;--panel:#1f2937;--gold:#eabf62;--muted:#9ca3af}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f9fafb;font-family:system-ui,sans-serif}
+header{padding:16px 18px;background:#0b1220;border-bottom:1px solid #374151}
+h1{font-size:20px;margin:0}header p{margin:5px 0 0;color:var(--muted);font-size:12px}
+main{max-width:1100px;margin:auto;padding:14px;display:grid;gap:12px}
+.panel{background:var(--panel);border:1px solid #374151;border-radius:14px;padding:14px}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+label{font-size:13px;color:#d1d5db}select,button,input{font:inherit}
+select,button{background:#374151;color:white;border:1px solid #4b5563;border-radius:9px;padding:10px}
+button.primary{background:#9b6b20;border-color:#d6a64e}button:active{transform:scale(.98)}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.control{display:grid;gap:5px}.control input{width:100%}
+.keys-wrap{overflow-x:auto;padding:10px 2px 4px;touch-action:pan-x}
+.keys{height:190px;display:flex;position:relative;width:max-content;min-width:100%;user-select:none}
+.key{width:42px;height:180px;background:#f8fafc;border:1px solid #9ca3af;border-radius:0 0 6px 6px;position:relative;flex:none;color:#111827;display:flex;align-items:end;justify-content:center;padding-bottom:8px;font-size:11px;touch-action:none}
+.key.black{width:28px;height:112px;background:#111827;color:white;margin-left:-14px;margin-right:-14px;z-index:2;border:1px solid #000;border-radius:0 0 5px 5px}
+.key.active{background:#eabf62!important;color:#111!important}
+.key.black.active{background:#b7791f!important}
+.small{font-size:12px;color:var(--muted)}.pads{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pad{min-height:60px;background:#26364d}.status{color:#f4d28a;font-size:13px;min-height:20px}
+@media(max-width:600px){.keys{height:160px}.key{height:150px;width:36px}.key.black{width:24px;height:95px;margin-left:-12px;margin-right:-12px}.pads{grid-template-columns:repeat(2,1fr)}}
+</style>
 </head>
 <body>
-  <header><div class="brand">▶ MyTube</div><div class="auth"><div id="g_id_onload" data-client_id="YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com" data-callback="handleCredentialResponse" data-auto_prompt="false"></div><div class="g_id_signin" data-type="standard" data-size="large" data-theme="filled_black" data-text="signin_with" data-shape="pill"></div><button id="signout" class="secondary hidden">ออกจากระบบ</button></div></header>
-  <main>
-    <section class="welcome"><h1>ดูวิดีโอที่ชอบ</h1><p>วางลิงก์ YouTube เพื่อเริ่มเล่น หรือบันทึกคลิปไว้ในรายการโปรด</p><div class="userline" id="userline">ยังไม่ได้เข้าสู่ระบบ Google</div></section>
-    <section class="search"><input id="videoUrl" type="url" placeholder="วางลิงก์ YouTube เช่น https://youtu.be/..." aria-label="ลิงก์ YouTube"><button id="loadBtn">เล่นวิดีโอ</button></section>
-    <section class="player-wrap"><div id="player-placeholder"><span>วิดีโอจะแสดงตรงนี้</span></div></section>
-    <section class="actions"><button id="saveBtn" class="secondary" disabled>♡ บันทึกคลิปนี้</button><span id="status">รองรับลิงก์ YouTube ปกติและ Shorts</span></section>
-    <section class="favorites"><h2>รายการโปรดในอุปกรณ์นี้</h2><div id="favoriteList" class="favorite-list"><p class="muted">ยังไม่มีคลิปที่บันทึกไว้</p></div></section>
-    <p class="notice">หมายเหตุ: วิดีโอเล่นผ่าน YouTube Player อย่างเป็นทางการ โฆษณาอาจแสดงตามที่ YouTube กำหนด เว็บนี้ไม่มีระบบข้ามหรือปิดโฆษณา</p>
-  </main>
-  <footer>MyTube • เว็บตัวอย่างส่วนตัว</footer>
-  <script src="app.js"></script>
+<header><h1>Genos-style Music Studio</h1><p>แอปทดลองเล่นดนตรีหลายเสียง • ทำงานในเบราว์เซอร์ • ไม่ใช่ซอฟต์แวร์ Yamaha อย่างเป็นทางการ</p></header>
+<main>
+<section class="panel">
+ <div class="controls">
+  <div class="control"><label for="voice">เสียงเครื่องดนตรี</label><select id="voice">
+   <option value="piano">Grand Piano (จำลอง)</option><option value="organ">Organ</option><option value="guitar">Clean Guitar (จำลอง)</option><option value="bass">Electric Bass (จำลอง)</option><option value="strings">Strings</option><option value="flute">Flute</option><option value="sax">Saxophone (จำลอง)</option><option value="synth">Synth Lead</option><option value="marimba">Marimba</option>
+  </select></div>
+  <div class="control"><label for="volume">ความดังหลัก</label><input id="volume" type="range" min="0" max="100" value="65"></div>
+  <div class="control"><label for="octave">ช่วงเสียง</label><select id="octave"><option value="3">ต่ำ</option><option value="4" selected>กลาง</option><option value="5">สูง</option></select></div>
+  <div class="control"><label for="tempo">ความเร็วเมโทรนอม: <span id="tempoVal">100</span> BPM</label><input id="tempo" type="range" min="40" max="220" value="100"></div>
+ </div>
+ <p class="small">แตะปุ่มคีย์เพื่อเล่นเสียง • กดค้างเพื่อให้เสียงดังต่อเนื่อง • อนุญาตเสียงเมื่อแตะครั้งแรก</p>
+ <div class="status" id="status">พร้อมเล่น</div>
+</section>
+<section class="panel">
+ <div class="row" style="justify-content:space-between"><strong>คีย์บอร์ด 2 อ็อกเทฟ</strong><span class="small">เลื่อนซ้าย–ขวาได้บนมือถือ</span></div>
+ <div class="keys-wrap"><div class="keys" id="keys"></div></div>
+ <div class="row"><button id="stop">หยุดเสียงทั้งหมด</button><button id="metro" class="primary">เริ่มเมโทรนอม</button></div>
+</section>
+<section class="panel">
+ <strong>คอร์ดสำเร็จรูป</strong><p class="small">แตะเพื่อเล่นคอร์ดประกอบ</p>
+ <div class="pads" id="chords"></div>
+</section>
+<section class="panel">
+ <strong>เล่นสองเสียงพร้อมกัน</strong>
+ <p class="small">เปิดโหมดซ้อนเสียงเพื่อให้เสียงหลักและเสียงรองดังพร้อมกัน</p>
+ <div class="row"><label><input type="checkbox" id="layer"> เปิดเสียงซ้อน</label>
+ <select id="layerVoice"><option value="strings">Strings</option><option value="piano">Piano</option><option value="organ">Organ</option><option value="synth">Synth Lead</option><option value="flute">Flute</option></select></div>
+</section>
+<footer class="small">หมายเหตุ: เสียงทั้งหมดสร้างด้วย Web Audio เพื่อให้แอปทดลองใช้งานออฟไลน์ได้ เสียงเป็นเสียงสังเคราะห์ ไม่ใช่ sampled instrument คุณภาพเดียวกับ Genos2</footer>
+</main>
+<script>
+let ctx=null, master=null, active=new Map(), metroTimer=null, metroOn=false;
+const $=id=>document.getElementById(id);
+function audio(){if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=+$('volume').value/100;master.connect(ctx.destination)}if(ctx.state==='suspended')ctx.resume();return ctx}
+$('volume').oninput=()=>{if(master)master.gain.setTargetAtTime(+$('volume').value/100,ctx.currentTime,.02)};
+$('tempo').oninput=()=> $('tempoVal').textContent=$('tempo').value;
+const names=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+function freq(n){return 440*Math.pow(2,(n-69)/12)}
+function voiceSound(type, f, dur=1.1, dest=master){
+ const c=audio(), now=c.currentTime, out=c.createGain();out.connect(dest);out.gain.setValueAtTime(.0001,now);
+ let oscTypes={piano:'triangle',organ:'sine',guitar:'triangle',bass:'triangle',strings:'sawtooth',flute:'sine',sax:'sawtooth',synth:'square',marimba:'sine'};
+ let osc=c.createOscillator();osc.type=oscTypes[type]||'sine';osc.frequency.setValueAtTime(f,now);
+ let filter=c.createBiquadFilter();filter.type='lowpass';filter.frequency.value=type==='sax'?2200:5200;osc.connect(filter);filter.connect(out);
+ let peak=type==='strings'?.20:.24, attack=type==='strings'?.16:.012;
+ out.gain.linearRampToValueAtTime(peak,now+attack);
+ if(type==='piano'||type==='guitar'||type==='marimba'||type==='bass')out.gain.exponentialRampToValueAtTime(.0001,now+dur);
+ else out.gain.setTargetAtTime(.0001,now+Math.max(.15,dur*.65),.18);
+ if(type==='piano'||type==='guitar'||type==='strings'||type==='sax'){
+  let o2=c.createOscillator(),g2=c.createGain();o2.type=type==='strings'?'sawtooth':'sine';o2.frequency.value=f*(type==='sax'?2:2.002);g2.gain.value=type==='strings'?.16:.10;o2.connect(g2);g2.connect(out);o2.start(now);o2.stop(now+dur+.3);
+ }
+ osc.start(now);osc.stop(now+dur+.4);return {osc,out};
+}
+function noteOn(midi,id){if(active.has(id))return;let main=voiceSound($('voice').value,freq(midi),3);let second=null;if($('layer').checked)second=voiceSound($('layerVoice').value,freq(midi),3);active.set(id,[main,second]);}
+function noteOff(id){let a=active.get(id);if(a){for(const x of a)if(x){try{x.out.gain.cancelScheduledValues(ctx.currentTime);x.out.gain.setTargetAtTime(.0001,ctx.currentTime,.07)}catch(e){}}active.delete(id)}}
+function buildKeys(){let root=+$('octave').value;let wrap=$('keys');wrap.innerHTML='';for(let i=0;i<24;i++){let midi=12*(root+1)+i, pc=i%12, black=[1,3,6,8,10].includes(pc), k=document.createElement('div');k.className='key'+(black?' black':'');k.textContent=black?'':names[pc];k.setAttribute('role','button');k.addEventListener('pointerdown',e=>{e.preventDefault();k.classList.add('active');k.setPointerCapture(e.pointerId);noteOn(midi,'key'+i)});let end=()=>{k.classList.remove('active');noteOff('key'+i)};k.addEventListener('pointerup',end);k.addEventListener('pointercancel',end);k.addEventListener('lostpointercapture',end);wrap.appendChild(k)}}
+$('octave').onchange=buildKeys;buildKeys();
+const chordDefs=[['C',[60,64,67]],['Dm',[62,65,69]],['Em',[64,67,71]],['F',[65,69,72]],['G',[67,71,74]],['Am',[69,72,76]],['Bb',[70,74,77]],['G7',[67,71,74,77]]];
+chordDefs.forEach(([name,ns])=>{let b=document.createElement('button');b.className='pad';b.textContent=name;b.onpointerdown=e=>{e.preventDefault();ns.forEach((n,i)=>setTimeout(()=>voiceSound($('voice').value,freq(n),1.8),i*8))};$('chords').appendChild(b)});
+$('stop').onclick=()=>{for(const id of [...active.keys()])noteOff(id);$('status').textContent='หยุดเสียงแล้ว'};
+function tick(){let c=audio(),o=c.createOscillator(),g=c.createGain();o.frequency.value=metroOn?1000:700;g.gain.setValueAtTime(.18,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.06);o.connect(g);g.connect(master);o.start();o.stop(c.currentTime+.07)}
+$('metro').onclick=()=>{audio();metroOn=!metroOn;if(metroTimer)clearInterval(metroTimer);if(metroOn){tick();metroTimer=setInterval(tick,60000/+$('tempo').value);$('metro').textContent='หยุดเมโทรนอม';$('status').textContent='เมโทรนอมกำลังทำงาน'}else{$('metro').textContent='เริ่มเมโทรนอม';$('status').textContent='พร้อมเล่น'}};
+</script>
 </body></html>
